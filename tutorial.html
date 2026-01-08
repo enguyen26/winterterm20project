@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tutorial - Evolutionary Game Theory</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1447 50%, #2d1b69 100%);
+            color: #e0e6ed;
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.8;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(2rem, 5vw, 3rem);
+            background: linear-gradient(135deg, #00d4ff 0%, #ff006e 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+        }
+
+        .nav-link {
+            color: #00d4ff;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+            margin: 0 0.5rem;
+        }
+
+        .nav-link:hover {
+            color: #ff006e;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .section {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 20px;
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        h2 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            color: #00d4ff;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid rgba(0, 212, 255, 0.3);
+            padding-bottom: 0.5rem;
+        }
+
+        h3 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.3rem;
+            color: #ff006e;
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        p {
+            margin-bottom: 1rem;
+            color: #cbd5e0;
+        }
+
+        .highlight {
+            color: #00d4ff;
+            font-weight: 600;
+        }
+
+        .highlight-pink {
+            color: #ff006e;
+            font-weight: 600;
+        }
+
+        ul, ol {
+            margin-left: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        li {
+            margin-bottom: 0.8rem;
+            color: #cbd5e0;
+        }
+
+        .payoff-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+            font-size: 1rem;
+        }
+
+        .payoff-table th,
+        .payoff-table td {
+            border: 2px solid rgba(0, 212, 255, 0.3);
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .payoff-table th {
+            background: rgba(0, 212, 255, 0.2);
+            color: #00d4ff;
+            font-weight: 700;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .payoff-table td {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .experiment {
+            background: rgba(255, 0, 110, 0.1);
+            border: 2px solid rgba(255, 0, 110, 0.3);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .experiment h4 {
+            font-family: 'Orbitron', sans-serif;
+            color: #ff006e;
+            margin-bottom: 0.8rem;
+            font-size: 1.1rem;
+        }
+
+        .experiment-steps {
+            margin-left: 1.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .algorithm-box {
+            background: rgba(0, 0, 0, 0.3);
+            border-left: 4px solid #00d4ff;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+        }
+
+        .algorithm-box code {
+            color: #00d4ff;
+        }
+
+        .key-concept {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.1) 0%, rgba(255, 0, 110, 0.1) 100%);
+            border: 2px solid rgba(0, 212, 255, 0.3);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+        }
+
+        .key-concept strong {
+            color: #00d4ff;
+            font-size: 1.1rem;
+        }
+
+        .cta-button {
+            display: inline-block;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            padding: 1rem 2rem;
+            background: linear-gradient(135deg, #00d4ff 0%, #0099ff 100%);
+            color: #0a0e27;
+            text-decoration: none;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+            margin-top: 1rem;
+            box-shadow: 0 5px 20px rgba(0, 212, 255, 0.4);
+        }
+
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0, 212, 255, 0.6);
+        }
+
+        @media (max-width: 768px) {
+            .section {
+                padding: 1.5rem;
+            }
+
+            h2 {
+                font-size: 1.5rem;
+            }
+
+            h3 {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Understanding Evolutionary Game Theory</h1>
+        <a href="index.html" class="nav-link">← Back to Home</a>
+        <a href="evolutionary-game-theory.html" class="nav-link">Launch Simulator →</a>
+    </div>
+
+    <div class="container">
+        <div class="section">
+            <h2>What is Evolutionary Game Theory?</h2>
+            <p>
+                <span class="highlight">Evolutionary game theory</span> combines concepts from biology, economics, and mathematics
+                to study how strategies evolve over time in populations. Unlike classical game theory, which assumes rational
+                players making optimal decisions, evolutionary game theory models how simple rules—like
+                <span class="highlight">"imitate the most successful neighbor"</span>—can lead to complex emergent behaviors.
+            </p>
+            <p>
+                In this framework, individuals don't need to be smart or rational. They simply follow a strategy,
+                and over time, more successful strategies spread through the population while less successful ones die out.
+                This process mirrors natural selection in biology, where successful genes propagate.
+            </p>
+            <div class="key-concept">
+                <strong>Key Insight:</strong> Complex social dynamics can emerge from simple local interactions.
+                You don't need central planning or rational calculation—just imitation of success.
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>The Prisoner's Dilemma</h2>
+            <p>
+                The <span class="highlight-pink">Prisoner's Dilemma</span> is one of the most famous problems in game theory.
+                It captures a fundamental tension in social interactions: the conflict between individual and collective benefit.
+            </p>
+
+            <h3>The Classic Story</h3>
+            <p>
+                Two criminals are arrested and interrogated separately. Each faces a choice:
+            </p>
+            <ul>
+                <li><span class="highlight">Cooperate</span> (stay silent, loyal to partner)</li>
+                <li><span class="highlight-pink">Defect</span> (betray partner, testify against them)</li>
+            </ul>
+
+            <h3>The Payoff Matrix</h3>
+            <p>Points represent years of freedom (higher is better):</p>
+            <table class="payoff-table">
+                <tr>
+                    <th></th>
+                    <th style="color: #00d4ff;">Partner Cooperates</th>
+                    <th style="color: #ff006e;">Partner Defects</th>
+                </tr>
+                <tr>
+                    <th style="color: #00d4ff;">You Cooperate</th>
+                    <td>
+                        <strong style="color: #00d4ff;">3 points each</strong><br>
+                        <small>Both stay silent—moderate sentence</small>
+                    </td>
+                    <td>
+                        <strong style="color: #00d4ff;">0 points</strong> for you<br>
+                        <strong style="color: #ff006e;">5 points</strong> for partner<br>
+                        <small>You get maximum sentence (sucker!)</small>
+                    </td>
+                </tr>
+                <tr>
+                    <th style="color: #ff006e;">You Defect</th>
+                    <td>
+                        <strong style="color: #ff006e;">5 points</strong> for you<br>
+                        <strong style="color: #00d4ff;">0 points</strong> for partner<br>
+                        <small>You go free, they get maximum sentence</small>
+                    </td>
+                    <td>
+                        <strong>1 point each</strong><br>
+                        <small>Both testify—both get harsh sentence</small>
+                    </td>
+                </tr>
+            </table>
+
+            <h3>The Dilemma</h3>
+            <p>
+                The "dilemma" arises because:
+            </p>
+            <ul>
+                <li><strong>Individually rational:</strong> Defecting always gives you a better outcome, regardless of what your partner does</li>
+                <li><strong>Collectively irrational:</strong> If both defect, you both get only 1 point. If both cooperated, you'd each get 3 points!</li>
+            </ul>
+
+            <div class="key-concept">
+                <strong>Nash Equilibrium:</strong> Both players defecting is a <em>Nash equilibrium</em>—neither can improve
+                by changing strategy alone. Yet mutual cooperation gives better outcomes for everyone!
+            </div>
+
+            <h3>Why It Matters</h3>
+            <p>
+                The Prisoner's Dilemma appears everywhere in real life:
+            </p>
+            <ul>
+                <li><strong>Climate change:</strong> Countries must choose between polluting (defect) or reducing emissions (cooperate)</li>
+                <li><strong>Arms races:</strong> Nations can build weapons (defect) or pursue peace (cooperate)</li>
+                <li><strong>Business competition:</strong> Companies can engage in price wars (defect) or maintain high prices (cooperate)</li>
+                <li><strong>Commons dilemmas:</strong> Overfishing, deforestation, traffic congestion</li>
+                <li><strong>Team projects:</strong> Individuals can slack off (defect) or contribute (cooperate)</li>
+            </ul>
+        </div>
+
+        <div class="section">
+            <h2>How the Simulator Works</h2>
+            <p>
+                Our simulator models a <span class="highlight">spatial Prisoner's Dilemma</span> with evolutionary dynamics.
+                Here's the step-by-step process:
+            </p>
+
+            <h3>Setup</h3>
+            <ul>
+                <li><strong>Grid:</strong> 50×50 cells (2,500 agents total)</li>
+                <li><strong>Initial state:</strong> Each cell randomly assigned as Cooperator (blue) or Defector (pink) with 50/50 probability</li>
+                <li><strong>Neighborhood:</strong> Each cell interacts with its 8 neighbors (Moore neighborhood)</li>
+                <li><strong>Boundaries:</strong> Grid wraps around (torus topology—top connects to bottom, left to right)</li>
+            </ul>
+
+            <h3>Algorithm (Each Generation)</h3>
+            <div class="algorithm-box">
+                <code>
+1. SCORE CALCULATION<br>
+   For each cell:<br>
+   &nbsp;&nbsp;- Play Prisoner's Dilemma with each of 8 neighbors<br>
+   &nbsp;&nbsp;- Accumulate total score<br>
+<br>
+2. IMITATION (Critical: Don't mutate in place!)<br>
+   Create NEW grid:<br>
+   For each cell:<br>
+   &nbsp;&nbsp;- Look at own score and all 8 neighbors' scores<br>
+   &nbsp;&nbsp;- Copy the strategy of whoever scored highest<br>
+   &nbsp;&nbsp;- (Ties broken arbitrarily)<br>
+<br>
+3. UPDATE<br>
+   Replace old grid with new grid<br>
+   Increment generation counter
+                </code>
+            </div>
+
+            <div class="key-concept">
+                <strong>Critical Detail:</strong> The algorithm creates a <em>new</em> grid each generation. If we mutated
+                the grid in place, cells later in the iteration would see the updated strategies of earlier cells, creating
+                asymmetric dynamics. Creating a new grid ensures all cells update simultaneously based on the same generation.
+            </div>
+
+            <h3>What to Expect</h3>
+            <p>
+                When you run the simulation, you'll typically observe:
+            </p>
+            <ul>
+                <li><strong>Clustering:</strong> Like strategies clump together</li>
+                <li><strong>Spatial competition:</strong> Boundaries between cooperator and defector regions</li>
+                <li><strong>Dynamic equilibria:</strong> Patterns that stabilize or cycle</li>
+                <li><strong>Invasion waves:</strong> One strategy spreading into the other's territory</li>
+            </ul>
+        </div>
+
+        <div class="section">
+            <h2>Experiments to Try</h2>
+            <p>
+                Use the simulator to explore these fascinating scenarios. Click cells to manually set strategies,
+                then hit Play to see what happens!
+            </p>
+
+            <div class="experiment">
+                <h4>Experiment 1: The Invasion Test</h4>
+                <p><strong>Question:</strong> Can a small group of cooperators invade a world of defectors?</p>
+                <div class="experiment-steps">
+                    <ol>
+                        <li>Click Reset to get a random grid</li>
+                        <li>Click individual cells to convert the entire grid to Defectors (pink)</li>
+                        <li>Create a small cluster of Cooperators (blue) in the center—try a 5×5 square</li>
+                        <li>Click Play and watch</li>
+                    </ol>
+                    <p><strong>Expected outcome:</strong> Cooperators will likely die out. They can't defend against defectors!</p>
+                </div>
+            </div>
+
+            <div class="experiment">
+                <h4>Experiment 2: The Fortress Test</h4>
+                <p><strong>Question:</strong> Can a large group of cooperators resist defector invasion?</p>
+                <div class="experiment-steps">
+                    <ol>
+                        <li>Create an all-Cooperator grid</li>
+                        <li>Add a small cluster of Defectors (try 5×5) in the center</li>
+                        <li>Click Play</li>
+                    </ol>
+                    <p><strong>Expected outcome:</strong> Defectors should spread! Even though cooperators do well internally,
+                    defectors exploit the boundary region and grow.</p>
+                </div>
+            </div>
+
+            <div class="experiment">
+                <h4>Experiment 3: The Stripe Pattern</h4>
+                <p><strong>Question:</strong> What happens with alternating vertical stripes?</p>
+                <div class="experiment-steps">
+                    <ol>
+                        <li>Create vertical stripes: columns of Cooperators alternating with columns of Defectors</li>
+                        <li>Make stripes about 5-10 cells wide</li>
+                        <li>Click Play</li>
+                    </ol>
+                    <p><strong>Expected outcome:</strong> Watch how the boundary dynamics evolve. Which strategy wins at the borders?</p>
+                </div>
+            </div>
+
+            <div class="experiment">
+                <h4>Experiment 4: Random Chaos</h4>
+                <p><strong>Question:</strong> What emerges from complete randomness?</p>
+                <div class="experiment-steps">
+                    <ol>
+                        <li>Click Reset multiple times and try different random starting configurations</li>
+                        <li>Watch for 100+ generations</li>
+                    </ol>
+                    <p><strong>Expected outcome:</strong> Usually defectors dominate, but cooperator clusters can sometimes
+                    persist. Look for stable patterns or dynamic equilibria.</p>
+                </div>
+            </div>
+
+            <div class="experiment">
+                <h4>Experiment 5: The Checkerboard</h4>
+                <p><strong>Question:</strong> What if we maximize boundaries between strategies?</p>
+                <div class="experiment-steps">
+                    <ol>
+                        <li>Create a checkerboard pattern: alternating Cooperators and Defectors</li>
+                        <li>Click Play</li>
+                    </ol>
+                    <p><strong>Expected outcome:</strong> Rapid collapse! The pattern is maximally unstable.</p>
+                </div>
+            </div>
+
+            <div class="experiment">
+                <h4>Experiment 6: Isolated Islands</h4>
+                <p><strong>Question:</strong> Can separated cooperator clusters survive in a defector sea?</p>
+                <div class="experiment-steps">
+                    <ol>
+                        <li>Fill the grid with Defectors</li>
+                        <li>Create several small (3×3 or 4×4) Cooperator islands scattered around</li>
+                        <li>Click Play and watch their fate</li>
+                    </ol>
+                    <p><strong>Expected outcome:</strong> Most will shrink and die. Size matters for survival!</p>
+                </div>
+            </div>
+
+            <div class="key-concept">
+                <strong>Discovery:</strong> After trying these experiments, you'll notice that in the standard Prisoner's Dilemma
+                payoffs, <span class="highlight-pink">defection usually dominates</span>. Cooperation can only survive in large,
+                well-defended clusters. This illustrates why cooperation is so fragile in nature!
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Theoretical Concepts</h2>
+
+            <h3>Nash Equilibrium</h3>
+            <p>
+                A <span class="highlight">Nash equilibrium</span> is a strategy profile where no player can improve their
+                payoff by unilaterally changing strategy. In the one-shot Prisoner's Dilemma, (Defect, Defect) is the
+                Nash equilibrium—even though mutual cooperation would be better for both!
+            </p>
+
+            <h3>Evolutionarily Stable Strategy (ESS)</h3>
+            <p>
+                An <span class="highlight">ESS</span> is a strategy that, once established in a population, cannot be
+                invaded by rare mutants playing alternative strategies. In our simulator:
+            </p>
+            <ul>
+                <li><strong>All-Defect is an ESS:</strong> A population of defectors can't be invaded by cooperators
+                (try Experiment 1!)</li>
+                <li><strong>All-Cooperate is NOT an ESS:</strong> A single defector mutant will spread (try Experiment 2!)</li>
+            </ul>
+
+            <h3>Spatial Structure</h3>
+            <p>
+                The grid topology fundamentally changes the dynamics. In a well-mixed population (where everyone plays
+                everyone), defectors always win. But <span class="highlight">spatial structure</span> creates clustering,
+                which can sometimes help cooperation:
+            </p>
+            <ul>
+                <li>Cooperators benefit from being near other cooperators</li>
+                <li>Spatial clustering reduces interactions with defectors</li>
+                <li>But in standard Prisoner's Dilemma payoffs, this usually isn't enough!</li>
+            </ul>
+
+            <h3>Real-World Applications</h3>
+            <p>
+                Understanding these dynamics helps explain:
+            </p>
+            <ul>
+                <li><strong>International cooperation:</strong> Why climate agreements are hard to maintain</li>
+                <li><strong>Evolution of altruism:</strong> How cooperation can emerge despite individual incentives to cheat</li>
+                <li><strong>Market competition:</strong> Why cartels are unstable (everyone wants to defect by lowering prices)</li>
+                <li><strong>Social norms:</strong> How cooperative behaviors can be maintained through clustering and reputation</li>
+                <li><strong>Biological systems:</strong> Cooperation in bacteria, warning calls in animals, symbiosis</li>
+            </ul>
+
+            <div class="key-concept">
+                <strong>Extensions:</strong> In reality, cooperation often thrives when we add:
+                <ul style="margin-top: 0.5rem;">
+                    <li>Repeated interactions (the "shadow of the future")</li>
+                    <li>Reputation systems</li>
+                    <li>Punishment mechanisms</li>
+                    <li>Kin selection</li>
+                    <li>Different payoff structures</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Ready to Experiment?</h2>
+            <p>
+                Now that you understand the theory, it's time to see it in action. Launch the simulator and
+                run the experiments above. Pay attention to:
+            </p>
+            <ul>
+                <li>How quickly patterns stabilize or change</li>
+                <li>The shape and size of strategy clusters</li>
+                <li>Boundary dynamics between cooperators and defectors</li>
+                <li>Whether the final state depends on initial conditions</li>
+            </ul>
+            <p style="text-align: center; margin-top: 2rem;">
+                <a href="evolutionary-game-theory.html" class="cta-button">Launch Simulator</a>
+            </p>
+        </div>
+    </div>
+</body>
+</html>

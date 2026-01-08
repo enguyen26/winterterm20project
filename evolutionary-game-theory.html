@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prisoner's Dilemma Simulator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1447 50%, #2d1b69 100%);
+            color: #e0e6ed;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(1.5rem, 4vw, 2.5rem);
+            background: linear-gradient(135deg, #00d4ff 0%, #ff006e 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-link {
+            color: #00d4ff;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+
+        .nav-link:hover {
+            color: #ff006e;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 2rem;
+            align-items: start;
+        }
+
+        .main-panel {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .canvas-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 2rem;
+        }
+
+        #gameCanvas {
+            border: 2px solid rgba(0, 212, 255, 0.3);
+            border-radius: 10px;
+            cursor: crosshair;
+            background: #000;
+            box-shadow: 0 0 30px rgba(0, 212, 255, 0.2);
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .btn {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 700;
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 0.05em;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #00d4ff 0%, #0099ff 100%);
+            color: #0a0e27;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0, 212, 255, 0.5);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: #e0e6ed;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .speed-control {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 0.8rem 1.5rem;
+            border-radius: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .speed-control label {
+            font-size: 0.9rem;
+            color: #a0aec0;
+            font-weight: 600;
+        }
+
+        .speed-control input {
+            width: 120px;
+        }
+
+        .speed-control span {
+            color: #00d4ff;
+            font-weight: 700;
+            min-width: 60px;
+        }
+
+        .side-panel {
+            width: 350px;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .panel {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 15px;
+            padding: 1.5rem;
+        }
+
+        .panel h2 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2rem;
+            color: #00d4ff;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid rgba(0, 212, 255, 0.3);
+            padding-bottom: 0.5rem;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.8rem;
+            font-size: 0.95rem;
+        }
+
+        .stat-label {
+            color: #a0aec0;
+        }
+
+        .stat-value {
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            overflow: hidden;
+            margin-top: 1rem;
+            display: flex;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .progress-cooperate {
+            background: linear-gradient(90deg, #0099ff 0%, #00d4ff 100%);
+            transition: width 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #fff;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+        }
+
+        .progress-defect {
+            background: linear-gradient(90deg, #ff006e 0%, #ff4d9e 100%);
+            transition: width 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #fff;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            margin-bottom: 0.8rem;
+        }
+
+        .legend-color {
+            width: 30px;
+            height: 30px;
+            border-radius: 5px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .legend-color.cooperate {
+            background: #00d4ff;
+        }
+
+        .legend-color.defect {
+            background: #ff006e;
+        }
+
+        .payoff-matrix {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+        }
+
+        .payoff-matrix th,
+        .payoff-matrix td {
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 0.8rem;
+            text-align: center;
+        }
+
+        .payoff-matrix th {
+            background: rgba(0, 212, 255, 0.2);
+            color: #00d4ff;
+            font-weight: 700;
+        }
+
+        .payoff-matrix td {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .cooperate-label {
+            color: #00d4ff;
+            font-weight: 600;
+        }
+
+        .defect-label {
+            color: #ff006e;
+            font-weight: 600;
+        }
+
+        @media (max-width: 1200px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+
+            .side-panel {
+                width: 100%;
+                max-width: 600px;
+                margin: 0 auto;
+            }
+        }
+
+        @media (max-width: 768px) {
+            #gameCanvas {
+                max-width: 100%;
+                height: auto;
+            }
+
+            .controls {
+                flex-direction: column;
+            }
+
+            .btn, .speed-control {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Prisoner's Dilemma Simulator</h1>
+        <a href="index.html" class="nav-link">← Back to Home</a> |
+        <a href="tutorial.html" class="nav-link">View Tutorial →</a>
+    </div>
+
+    <div class="container">
+        <div class="main-panel">
+            <div class="canvas-container">
+                <canvas id="gameCanvas" width="600" height="600"></canvas>
+            </div>
+
+            <div class="controls">
+                <button id="playPauseBtn" class="btn btn-primary">Play</button>
+                <button id="stepBtn" class="btn btn-secondary">Step</button>
+                <button id="resetBtn" class="btn btn-secondary">Reset</button>
+                <div class="speed-control">
+                    <label for="speedSlider">Speed:</label>
+                    <input type="range" id="speedSlider" min="1" max="20" value="5">
+                    <span id="speedValue">5/s</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="side-panel">
+            <div class="panel">
+                <h2>Statistics</h2>
+                <div class="stat-row">
+                    <span class="stat-label">Generation:</span>
+                    <span class="stat-value" id="generation">0</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Cooperators:</span>
+                    <span class="stat-value cooperate-label" id="cooperators">0 (0%)</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Defectors:</span>
+                    <span class="stat-value defect-label" id="defectors">0 (0%)</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-cooperate" id="progressCooperate" style="width: 50%">50%</div>
+                    <div class="progress-defect" id="progressDefect" style="width: 50%">50%</div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h2>Legend</h2>
+                <div class="legend-item">
+                    <div class="legend-color cooperate"></div>
+                    <div>
+                        <strong class="cooperate-label">Cooperator</strong><br>
+                        <small style="color: #a0aec0;">Works with others</small>
+                    </div>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color defect"></div>
+                    <div>
+                        <strong class="defect-label">Defector</strong><br>
+                        <small style="color: #a0aec0;">Exploits others</small>
+                    </div>
+                </div>
+                <p style="margin-top: 1rem; font-size: 0.9rem; color: #a0aec0; line-height: 1.6;">
+                    Click any cell to toggle its strategy between Cooperator and Defector.
+                </p>
+            </div>
+
+            <div class="panel">
+                <h2>Payoff Matrix</h2>
+                <p style="margin-bottom: 1rem; font-size: 0.9rem; color: #a0aec0;">
+                    Points earned per interaction:
+                </p>
+                <table class="payoff-matrix">
+                    <tr>
+                        <th></th>
+                        <th class="cooperate-label">Cooperate</th>
+                        <th class="defect-label">Defect</th>
+                    </tr>
+                    <tr>
+                        <th class="cooperate-label">Cooperate</th>
+                        <td><strong>3</strong> each</td>
+                        <td><strong>0</strong> for C<br><strong>5</strong> for D</td>
+                    </tr>
+                    <tr>
+                        <th class="defect-label">Defect</th>
+                        <td><strong>5</strong> for D<br><strong>0</strong> for C</td>
+                        <td><strong>1</strong> each</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Constants
+        const GRID_SIZE = 50;
+        const COOPERATE = 0;
+        const DEFECT = 1;
+
+        // Payoff matrix
+        const PAYOFFS = {
+            CC: 3, // Both cooperate
+            CD: 0, // Cooperator vs Defector (cooperator gets 0)
+            DC: 5, // Defector vs Cooperator (defector gets 5)
+            DD: 1  // Both defect
+        };
+
+        // Canvas setup
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const cellSize = canvas.width / GRID_SIZE;
+
+        // Game state
+        let grid = [];
+        let generation = 0;
+        let isPlaying = false;
+        let speed = 5; // generations per second
+        let animationId = null;
+        let lastUpdateTime = 0;
+
+        // Colors
+        const COLORS = {
+            [COOPERATE]: '#00d4ff',
+            [DEFECT]: '#ff006e'
+        };
+
+        // Initialize grid with random strategies
+        function initializeGrid() {
+            grid = [];
+            for (let i = 0; i < GRID_SIZE; i++) {
+                grid[i] = [];
+                for (let j = 0; j < GRID_SIZE; j++) {
+                    grid[i][j] = Math.random() < 0.5 ? COOPERATE : DEFECT;
+                }
+            }
+            generation = 0;
+            updateStats();
+            draw();
+        }
+
+        // Get neighbors (8-neighborhood with wrap-around)
+        function getNeighbors(row, col) {
+            const neighbors = [];
+            for (let dr = -1; dr <= 1; dr++) {
+                for (let dc = -1; dc <= 1; dc++) {
+                    if (dr === 0 && dc === 0) continue;
+                    const newRow = (row + dr + GRID_SIZE) % GRID_SIZE;
+                    const newCol = (col + dc + GRID_SIZE) % GRID_SIZE;
+                    neighbors.push({ row: newRow, col: newCol });
+                }
+            }
+            return neighbors;
+        }
+
+        // Calculate payoff for a cell playing with a neighbor
+        function getPayoff(strategy1, strategy2) {
+            if (strategy1 === COOPERATE && strategy2 === COOPERATE) return PAYOFFS.CC;
+            if (strategy1 === COOPERATE && strategy2 === DEFECT) return PAYOFFS.CD;
+            if (strategy1 === DEFECT && strategy2 === COOPERATE) return PAYOFFS.DC;
+            return PAYOFFS.DD;
+        }
+
+        // Calculate total score for a cell
+        function calculateScore(row, col) {
+            const strategy = grid[row][col];
+            const neighbors = getNeighbors(row, col);
+            let score = 0;
+
+            for (const neighbor of neighbors) {
+                const neighborStrategy = grid[neighbor.row][neighbor.col];
+                score += getPayoff(strategy, neighborStrategy);
+            }
+
+            return score;
+        }
+
+        // Evolution step - CRITICAL: Create new grid, don't mutate in place
+        function evolve() {
+            // Step 1: Calculate scores for all cells
+            const scores = [];
+            for (let i = 0; i < GRID_SIZE; i++) {
+                scores[i] = [];
+                for (let j = 0; j < GRID_SIZE; j++) {
+                    scores[i][j] = calculateScore(i, j);
+                }
+            }
+
+            // Step 2: Create NEW grid based on imitation rule
+            const newGrid = [];
+            for (let i = 0; i < GRID_SIZE; i++) {
+                newGrid[i] = [];
+                for (let j = 0; j < GRID_SIZE; j++) {
+                    // Find the highest scoring neighbor (including self)
+                    let bestScore = scores[i][j];
+                    let bestStrategy = grid[i][j];
+
+                    const neighbors = getNeighbors(i, j);
+                    for (const neighbor of neighbors) {
+                        const neighborScore = scores[neighbor.row][neighbor.col];
+                        if (neighborScore > bestScore) {
+                            bestScore = neighborScore;
+                            bestStrategy = grid[neighbor.row][neighbor.col];
+                        }
+                    }
+
+                    // Copy the best strategy
+                    newGrid[i][j] = bestStrategy;
+                }
+            }
+
+            // Step 3: Replace old grid with new grid
+            grid = newGrid;
+            generation++;
+            updateStats();
+            draw();
+        }
+
+        // Draw the grid
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            for (let i = 0; i < GRID_SIZE; i++) {
+                for (let j = 0; j < GRID_SIZE; j++) {
+                    ctx.fillStyle = COLORS[grid[i][j]];
+                    ctx.fillRect(j * cellSize, i * cellSize, cellSize, cellSize);
+                }
+            }
+        }
+
+        // Update statistics display
+        function updateStats() {
+            let cooperators = 0;
+            let defectors = 0;
+
+            for (let i = 0; i < GRID_SIZE; i++) {
+                for (let j = 0; j < GRID_SIZE; j++) {
+                    if (grid[i][j] === COOPERATE) {
+                        cooperators++;
+                    } else {
+                        defectors++;
+                    }
+                }
+            }
+
+            const total = GRID_SIZE * GRID_SIZE;
+            const cooperatePercent = Math.round((cooperators / total) * 100);
+            const defectPercent = Math.round((defectors / total) * 100);
+
+            document.getElementById('generation').textContent = generation;
+            document.getElementById('cooperators').textContent = `${cooperators} (${cooperatePercent}%)`;
+            document.getElementById('defectors').textContent = `${defectors} (${defectPercent}%)`;
+
+            const progressCooperate = document.getElementById('progressCooperate');
+            const progressDefect = document.getElementById('progressDefect');
+
+            progressCooperate.style.width = `${cooperatePercent}%`;
+            progressDefect.style.width = `${defectPercent}%`;
+
+            progressCooperate.textContent = cooperatePercent > 10 ? `${cooperatePercent}%` : '';
+            progressDefect.textContent = defectPercent > 10 ? `${defectPercent}%` : '';
+        }
+
+        // Animation loop
+        function animate(currentTime) {
+            if (!isPlaying) return;
+
+            const elapsed = currentTime - lastUpdateTime;
+            const interval = 1000 / speed;
+
+            if (elapsed >= interval) {
+                evolve();
+                lastUpdateTime = currentTime;
+            }
+
+            animationId = requestAnimationFrame(animate);
+        }
+
+        // Event handlers
+        document.getElementById('playPauseBtn').addEventListener('click', () => {
+            isPlaying = !isPlaying;
+            const btn = document.getElementById('playPauseBtn');
+
+            if (isPlaying) {
+                btn.textContent = 'Pause';
+                lastUpdateTime = performance.now();
+                animationId = requestAnimationFrame(animate);
+            } else {
+                btn.textContent = 'Play';
+                if (animationId) {
+                    cancelAnimationFrame(animationId);
+                }
+            }
+        });
+
+        document.getElementById('stepBtn').addEventListener('click', () => {
+            if (!isPlaying) {
+                evolve();
+            }
+        });
+
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            const wasPlaying = isPlaying;
+            if (isPlaying) {
+                isPlaying = false;
+                document.getElementById('playPauseBtn').textContent = 'Play';
+                if (animationId) {
+                    cancelAnimationFrame(animationId);
+                }
+            }
+            initializeGrid();
+        });
+
+        document.getElementById('speedSlider').addEventListener('input', (e) => {
+            speed = parseInt(e.target.value);
+            document.getElementById('speedValue').textContent = `${speed}/s`;
+        });
+
+        // Click to toggle cell strategy
+        canvas.addEventListener('click', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+
+            const col = Math.floor(x / cellSize);
+            const row = Math.floor(y / cellSize);
+
+            if (row >= 0 && row < GRID_SIZE && col >= 0 && col < GRID_SIZE) {
+                grid[row][col] = grid[row][col] === COOPERATE ? DEFECT : COOPERATE;
+                updateStats();
+                draw();
+            }
+        });
+
+        // Initialize on load
+        initializeGrid();
+    </script>
+</body>
+</html>
