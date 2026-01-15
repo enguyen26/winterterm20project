@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Showcase - Evolutionary Game Theory Simulator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1447 50%, #2d1b69 100%);
+            color: #e0e6ed;
+            line-height: 1.6;
+        }
+
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(0, 212, 255, 0.15) 0%, transparent 70%);
+            border-radius: 50%;
+            top: -200px;
+            right: -200px;
+            animation: pulse 8s ease-in-out infinite;
+        }
+
+        .hero::after {
+            content: '';
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(255, 0, 110, 0.15) 0%, transparent 70%);
+            border-radius: 50%;
+            bottom: -150px;
+            left: -150px;
+            animation: pulse 8s ease-in-out infinite reverse;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.2); opacity: 0.8; }
+        }
+
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(2.5rem, 6vw, 5rem);
+            font-weight: 900;
+            background: linear-gradient(135deg, #00d4ff 0%, #ff006e 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .tagline {
+            font-size: clamp(1.2rem, 3vw, 1.8rem);
+            color: #a0aec0;
+            margin-bottom: 2rem;
+            font-weight: 300;
+            position: relative;
+            z-index: 1;
+        }
+
+        .cta-btn {
+            display: inline-block;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+            padding: 1.2rem 3rem;
+            background: linear-gradient(135deg, #00d4ff 0%, #0099ff 100%);
+            color: #0a0e27;
+            text-decoration: none;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(0, 212, 255, 0.4);
+            position: relative;
+            z-index: 1;
+            margin: 0.5rem;
+        }
+
+        .cta-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(0, 212, 255, 0.6);
+        }
+
+        .cta-btn.secondary {
+            background: linear-gradient(135deg, #ff006e 0%, #d90059 100%);
+            color: #fff;
+            box-shadow: 0 10px 30px rgba(255, 0, 110, 0.4);
+        }
+
+        .cta-btn.secondary:hover {
+            box-shadow: 0 15px 40px rgba(255, 0, 110, 0.6);
+        }
+
+        .section {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 4rem 2rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .section h2 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(2rem, 4vw, 3rem);
+            color: #00d4ff;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .feature-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 20px;
+            padding: 2rem;
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(0, 212, 255, 0.5);
+            box-shadow: 0 10px 40px rgba(0, 212, 255, 0.2);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .feature-card h3 {
+            font-family: 'Orbitron', sans-serif;
+            color: #00d4ff;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .feature-card p {
+            color: #cbd5e0;
+            font-size: 1rem;
+        }
+
+        .demo-container {
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid rgba(0, 212, 255, 0.3);
+            border-radius: 20px;
+            padding: 2rem;
+            margin: 3rem 0;
+            text-align: center;
+        }
+
+        .demo-visual {
+            max-width: 100%;
+            border-radius: 10px;
+            margin: 2rem 0;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin: 3rem 0;
+        }
+
+        .stat-card {
+            background: rgba(0, 212, 255, 0.1);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.5rem;
+            color: #00d4ff;
+            font-weight: 900;
+        }
+
+        .stat-label {
+            color: #a0aec0;
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+
+        .tech-stack {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            justify-content: center;
+            margin: 2rem 0;
+        }
+
+        .tech-badge {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 0.5rem 1.5rem;
+            border-radius: 25px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            color: #00d4ff;
+        }
+
+        .highlight {
+            color: #ff006e;
+            font-weight: 600;
+        }
+
+        .code-snippet {
+            background: rgba(0, 0, 0, 0.5);
+            border-left: 4px solid #00d4ff;
+            padding: 1.5rem;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            color: #00d4ff;
+            margin: 2rem 0;
+            overflow-x: auto;
+        }
+
+        .visual-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin: 3rem 0;
+        }
+
+        .visual-box {
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid rgba(0, 212, 255, 0.3);
+            border-radius: 15px;
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .color-demo {
+            width: 100%;
+            height: 100px;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+
+        .cooperator-demo {
+            background: #00d4ff;
+            color: #0a0e27;
+        }
+
+        .defector-demo {
+            background: #ff006e;
+            color: #fff;
+        }
+
+        footer {
+            text-align: center;
+            padding: 3rem 2rem;
+            color: #a0aec0;
+        }
+
+        footer a {
+            color: #00d4ff;
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            color: #ff006e;
+        }
+
+        @media (max-width: 768px) {
+            .feature-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <section class="hero">
+        <h1>Evolutionary Game Theory</h1>
+        <p class="tagline">Watching Cooperation & Defection Evolve in Real-Time</p>
+        <div>
+            <a href="evolutionary-game-theory.html" class="cta-btn">Launch Simulator</a>
+            <a href="tutorial.html" class="cta-btn secondary">Learn How It Works</a>
+        </div>
+    </section>
+
+    <section class="section">
+        <h2>What Is This?</h2>
+        <p style="text-align: center; font-size: 1.2rem; color: #cbd5e0; max-width: 800px; margin: 0 auto;">
+            An interactive web simulator that brings <span class="highlight">evolutionary game theory</span> to life.
+            Watch 2,500 agents play the Prisoner's Dilemma with their neighbors, imitating successful strategies
+            and forming emergent spatial patterns. <strong>No frameworks. No dependencies. Pure web technology.</strong>
+        </p>
+
+        <div class="demo-container">
+            <h3 style="color: #00d4ff; font-family: 'Orbitron', sans-serif; font-size: 1.5rem; margin-bottom: 1rem;">
+                The Grid in Action
+            </h3>
+            <p style="color: #a0aec0; margin-bottom: 1rem;">
+                50×50 cells. Each blue (Cooperator) or pink (Defector). Evolution happens through imitation.
+            </p>
+            <div class="visual-grid">
+                <div class="visual-box">
+                    <div class="color-demo cooperator-demo">Cooperator</div>
+                    <p style="color: #cbd5e0; font-size: 0.9rem;">Works with neighbors<br>CC: 3 points each</p>
+                </div>
+                <div class="visual-box">
+                    <div class="color-demo defector-demo">Defector</div>
+                    <p style="color: #cbd5e0; font-size: 0.9rem;">Exploits others<br>DC: 5 points (defector wins)</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number">2,500</div>
+                <div class="stat-label">Agents on Grid</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">8</div>
+                <div class="stat-label">Neighbors Per Cell</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">4</div>
+                <div class="stat-label">Game Presets</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">∞</div>
+                <div class="stat-label">Patterns to Explore</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <h2>Power Features</h2>
+        <div class="feature-grid">
+            <div class="feature-card">
+                <div class="feature-icon">🎨</div>
+                <h3>Drawing Tools</h3>
+                <p>Paint patterns with 1×1, 3×3, 5×5, or 7×7 brushes. Toggle between cooperators and defectors. Drag to create complex starting configurations instantly.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">🔬</div>
+                <h3>Advanced Analytics</h3>
+                <p>Track average scores by strategy, count clusters using flood-fill algorithms, and identify the largest contiguous groups. See beyond simple percentages.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">📦</div>
+                <h3>Pattern Sharing</h3>
+                <p>Export patterns as JSON, save to browser storage, or share via URL encoding. Collaborate and discuss specific configurations with others.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">⚙️</div>
+                <h3>Custom Payoffs</h3>
+                <p>Edit the payoff matrix or choose presets: Prisoner's Dilemma, Hawk-Dove, Stag Hunt, or Harmony Game. Explore how incentive structures change outcomes.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">📱</div>
+                <h3>Mobile Ready</h3>
+                <p>Full touch support for drawing and interaction. Works seamlessly on phones and tablets with the same features as desktop.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">⚡</div>
+                <h3>Real-Time Evolution</h3>
+                <p>Adjustable speed from 1-20 generations per second. Step through manually or watch patterns emerge at your preferred pace.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <h2>The Algorithm</h2>
+        <p style="text-align: center; font-size: 1.1rem; color: #cbd5e0; max-width: 800px; margin: 0 auto 2rem;">
+            The secret to interesting dynamics: <span class="highlight">spatial structure</span> + <span class="highlight">imitation learning</span>
+        </p>
+
+        <div class="code-snippet">
+// Each generation:<br>
+<br>
+1. Calculate scores: each cell plays Prisoner's Dilemma with 8 neighbors<br>
+2. Create NEW grid: each cell copies strategy of whoever scored highest<br>
+   (self or neighbors)<br>
+3. Replace old grid with new grid<br>
+<br>
+<span style="color: #ff006e;">// CRITICAL: Don't mutate in place! This ensures simultaneous updates.</span>
+        </div>
+
+        <p style="text-align: center; font-size: 1rem; color: #cbd5e0; max-width: 800px; margin: 2rem auto;">
+            This simple rule—<strong>"imitate the most successful neighbor"</strong>—produces complex emergent behaviors:
+            clustering, invasion waves, stable equilibria, and dynamic boundaries between strategies.
+        </p>
+    </section>
+
+    <section class="section">
+        <h2>Tech Stack</h2>
+        <div class="tech-stack">
+            <span class="tech-badge">HTML5 Canvas</span>
+            <span class="tech-badge">Vanilla JavaScript</span>
+            <span class="tech-badge">CSS3 Animations</span>
+            <span class="tech-badge">LocalStorage API</span>
+            <span class="tech-badge">Touch Events</span>
+            <span class="tech-badge">Responsive Design</span>
+            <span class="tech-badge">Zero Dependencies</span>
+        </div>
+        <p style="text-align: center; margin-top: 2rem; color: #cbd5e0;">
+            No frameworks. No build process. Just pure web technology optimized for performance and accessibility.
+        </p>
+    </section>
+
+    <section class="section">
+        <h2>Why This Matters</h2>
+        <div class="feature-grid">
+            <div class="feature-card">
+                <h3 style="color: #ff006e;">Climate Cooperation</h3>
+                <p>Why do countries struggle to reduce emissions? The Prisoner's Dilemma captures the tension between individual and collective benefit.</p>
+            </div>
+
+            <div class="feature-card">
+                <h3 style="color: #ff006e;">Evolution of Altruism</h3>
+                <p>How does cooperation survive in competitive environments? Spatial structure and clustering provide partial answers.</p>
+            </div>
+
+            <div class="feature-card">
+                <h3 style="color: #ff006e;">Market Dynamics</h3>
+                <p>Cartels, price wars, and business cooperation all follow game-theoretic principles visible in this simulation.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" style="text-align: center;">
+        <h2>Ready to Explore?</h2>
+        <p style="font-size: 1.2rem; color: #cbd5e0; margin-bottom: 2rem;">
+            Launch the simulator and try the 6 guided experiments. Create patterns, adjust payoffs, and discover emergent dynamics.
+        </p>
+        <a href="evolutionary-game-theory.html" class="cta-btn">Launch Simulator Now</a>
+        <a href="tutorial.html" class="cta-btn secondary">Read the Tutorial</a>
+    </section>
+
+    <footer>
+        <p>Built with curiosity about cooperation and competition in complex systems 🧬</p>
+        <p style="margin-top: 1rem;">
+            <a href="https://github.com/enguyen26/winterterm20project" target="_blank">View on GitHub</a> |
+            <a href="index.html">Home</a>
+        </p>
+    </footer>
+</body>
+</html>
